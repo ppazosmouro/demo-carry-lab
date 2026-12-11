@@ -1,0 +1,377 @@
+/* Product configurator — neutral demo styles. */
+
+product-configurator {
+  display: block;
+}
+
+.configurator {
+  --config-ink: #171a21;
+  --config-muted: #5b6270;
+  --config-line: #e1e5eb;
+  --config-bg: #fbfbfc;
+  --config-accent: #173f8a;
+  --config-radius: 1rem;
+  color: var(--config-ink);
+  background: var(--config-bg);
+  padding-block: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.configurator__inner {
+  width: min(100% - 2rem, 76rem);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: start;
+}
+
+.configurator__media {
+  position: sticky;
+  top: 1.5rem;
+}
+
+.configurator__image-wrap {
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: var(--config-radius);
+  background: #eef1f6;
+}
+
+.configurator__image,
+.configurator__placeholder {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.configurator__placeholder {
+  background:
+    radial-gradient(circle at 25% 30%, #b9c8e6 0, transparent 55%),
+    radial-gradient(circle at 75% 70%, #e6b9c8 0, transparent 55%),
+    #eef1f6;
+}
+
+.configurator__description {
+  margin-top: 1rem;
+  color: var(--config-muted);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.configurator__description p {
+  margin: 0 0 0.5rem;
+}
+
+.configurator__panel {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--config-line);
+  border-radius: var(--config-radius);
+  background: #ffffff;
+  box-shadow: 0 24px 48px -40px rgba(23, 26, 33, 0.55);
+}
+
+.configurator__eyebrow {
+  margin: 0 0 0.5rem;
+  color: var(--config-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.configurator__title {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  line-height: 1.1;
+}
+
+.configurator__intro {
+  color: var(--config-muted);
+  line-height: 1.6;
+}
+
+.configurator__intro p {
+  margin: 0 0 0.5rem;
+}
+
+.configurator__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 1rem 0 1.25rem;
+}
+
+.configurator__price-current {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.configurator__price-compare {
+  color: var(--config-muted);
+}
+
+.configurator__save {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: #e7f4ec;
+  color: #166534;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.configurator__options {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.configurator__option {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.configurator__legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.configurator__legend-value {
+  color: var(--config-muted);
+  font-weight: 400;
+}
+
+.configurator__values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.configurator__value {
+  position: relative;
+  display: inline-flex;
+}
+
+.configurator__value input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.configurator__value span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 52px;
+  padding: 0.45rem 0.95rem;
+  border: 1px solid var(--config-line);
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.configurator__value input:checked + span {
+  border-color: var(--config-ink);
+  background: var(--config-ink);
+  color: #ffffff;
+}
+
+.configurator__value input:focus-visible + span {
+  outline: 3px solid var(--config-accent);
+  outline-offset: 2px;
+}
+
+.configurator__qty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1.25rem 0;
+}
+
+.configurator__qty-label {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.configurator__qty-control {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--config-line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.configurator__qty-control button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: #f4f5f7;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.configurator__qty-control input {
+  width: 3.5rem;
+  height: 44px;
+  border: 0;
+  border-inline: 1px solid var(--config-line);
+  text-align: center;
+  font: inherit;
+  -moz-appearance: textfield;
+}
+
+.configurator__qty-control input::-webkit-outer-spin-button,
+.configurator__qty-control input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.configurator__qty-control button:focus-visible,
+.configurator__qty-control input:focus-visible {
+  outline: 3px solid var(--config-accent);
+  outline-offset: -3px;
+}
+
+.configurator__add {
+  width: 100%;
+  min-height: 52px;
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-radius: 0.65rem;
+  background: var(--config-ink);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.configurator__add:hover:not(:disabled) {
+  background: #2a2f3a;
+}
+
+.configurator__add:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.configurator__add:focus-visible,
+.configurator__reset:focus-visible {
+  outline: 3px solid var(--config-accent);
+  outline-offset: 3px;
+}
+
+.configurator__status {
+  min-height: 1.25rem;
+  margin: 0.6rem 0 0;
+  color: var(--config-muted);
+  font-size: 0.875rem;
+}
+
+.configurator__reset {
+  margin-top: 0.5rem;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--config-accent);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.configurator__summary {
+  display: grid;
+  gap: 0.65rem;
+  margin: 1.25rem 0 0;
+  padding: 1rem 0 0;
+  border-top: 1px solid var(--config-line);
+}
+
+.configurator__summary div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.configurator__summary dt {
+  color: var(--config-muted);
+  font-size: 0.8125rem;
+}
+
+.configurator__summary dd {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+.configurator__facts {
+  margin: 1rem 0 0;
+  padding: 1rem 0 0;
+  border-top: 1px solid var(--config-line);
+  list-style: none;
+  display: grid;
+  gap: 0.4rem;
+  color: var(--config-muted);
+  font-size: 0.875rem;
+}
+
+.configurator__facts li::before {
+  content: "•";
+  margin-right: 0.5rem;
+  color: var(--config-accent);
+}
+
+@media (max-width: 899px) {
+  .configurator__inner {
+    grid-template-columns: 1fr;
+  }
+
+  .configurator__media {
+    position: static;
+  }
+
+  .configurator__description {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .configurator__image {
+    transition: none;
+  }
+}
+
+/* Visual preset: Carry Lab — original demo palette. */
+.configurator {
+  --config-ink: #1e2430;
+  --config-muted: #636a76;
+  --config-line: #d7d0c4;
+  --config-bg: #f6f3ed;
+  --config-accent: #1f3f6b;
+  --config-radius: 0.25rem;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.configurator__title {
+  font-family: "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.configurator__value,
+.configurator__add {
+  border-radius: 0.25rem;
+}

@@ -1,0 +1,16 @@
+{
+  "sections": {
+    "main": {
+      "type": "product-configurator",
+      "settings": {
+        "eyebrow": "Build your own",
+        "intro": "<p>Choose your options and see the price update instantly.</p>",
+        "show_quantity": true,
+        "show_sku": true
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

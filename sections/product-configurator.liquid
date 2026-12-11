@@ -1,0 +1,234 @@
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign initial_media = current_variant.featured_image | default: product.featured_image
+-%}
+
+{%- if product != blank -%}
+  {{ 'product-configurator.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'product-configurator.js' | asset_url }}" defer></script>
+
+  <product-configurator class="configurator section-{{ section.id }}">
+    <div class="configurator__inner">
+      <div class="configurator__media">
+        <div class="configurator__image-wrap">
+          {%- if initial_media != blank -%}
+            {%- assign initial_alt = initial_media.alt | default: product.title -%}
+            {{
+              initial_media
+              | image_url: width: 1400
+              | image_tag:
+                class: 'configurator__image',
+                loading: 'eager',
+                fetchpriority: 'high',
+                widths: '480, 720, 960, 1200, 1400',
+                sizes: '(min-width: 990px) 48vw, 100vw',
+                alt: initial_alt
+            }}
+          {%- else -%}
+            <div class="configurator__placeholder" aria-hidden="true"></div>
+          {%- endif -%}
+        </div>
+
+        {%- if product.description != blank -%}
+          <div class="configurator__description">{{ product.description }}</div>
+        {%- endif -%}
+      </div>
+
+      <div class="configurator__panel">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="configurator__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
+
+        <h1 class="configurator__title">{{ product.title | escape }}</h1>
+
+        {%- if section.settings.intro != blank -%}
+          <div class="configurator__intro">{{ section.settings.intro }}</div>
+        {%- endif -%}
+
+        <div class="configurator__price">
+          <span class="configurator__price-current" data-config-price-current>
+            {{- current_variant.price | money -}}
+          </span>
+          <s
+            class="configurator__price-compare"
+            data-config-price-compare
+            {% unless current_variant.compare_at_price > current_variant.price %}hidden{% endunless %}
+          >
+            {{- current_variant.compare_at_price | money -}}
+          </s>
+          <span class="configurator__save" data-config-save hidden></span>
+        </div>
+
+        <div class="configurator__options">
+          {%- for option in product.options_with_values -%}
+            <fieldset class="configurator__option">
+              <legend class="configurator__legend">
+                {{ option.name | escape }}
+                <span class="configurator__legend-value" data-config-option-value="{{ option.position }}">
+                  {{- option.selected_value | escape -}}
+                </span>
+              </legend>
+
+              <div class="configurator__values">
+                {%- for value in option.values -%}
+                  <label class="configurator__value">
+                    <input
+                      type="radio"
+                      name="config-option-{{ section.id }}-{{ option.position }}"
+                      value="{{ value | escape }}"
+                      data-config-option
+                      data-option-position="{{ option.position }}"
+                      {% if option.selected_value == value %}checked{% endif %}
+                    >
+                    <span>{{ value | escape }}</span>
+                  </label>
+                {%- endfor -%}
+              </div>
+            </fieldset>
+          {%- endfor -%}
+        </div>
+
+        {%- if section.settings.show_quantity -%}
+          <div class="configurator__qty">
+            <label class="configurator__qty-label" for="config-qty-{{ section.id }}">
+              Quantity
+            </label>
+            <div class="configurator__qty-control">
+              <button type="button" data-config-qty-minus aria-label="Decrease quantity">−</button>
+              <input
+                id="config-qty-{{ section.id }}"
+                type="number"
+                name="quantity"
+                value="1"
+                min="1"
+                max="99"
+                inputmode="numeric"
+                autocomplete="off"
+                data-config-qty
+              >
+              <button type="button" data-config-qty-plus aria-label="Increase quantity">+</button>
+            </div>
+          </div>
+        {%- endif -%}
+
+        <form action="{{ routes.cart_add_url }}" method="post" data-config-form>
+          <input type="hidden" name="id" value="{{ current_variant.id }}" data-config-variant-id>
+          <input
+            type="hidden"
+            name="quantity"
+            value="1"
+            data-config-hidden-quantity
+            {% unless section.settings.show_quantity %}data-config-quantity-source{% endunless %}
+          >
+
+          <button
+            type="submit"
+            class="configurator__add"
+            data-config-add
+            {% unless current_variant.available %}disabled{% endunless %}
+          >
+            <span data-config-add-text>
+              {%- if current_variant.available -%}Add to cart{%- else -%}Sold out{%- endif -%}
+            </span>
+          </button>
+        </form>
+
+        <p class="configurator__status" data-config-status role="status" aria-live="polite"></p>
+
+        <button type="button" class="configurator__reset" data-config-reset>
+          Reset selection
+        </button>
+
+        <dl class="configurator__summary">
+          {%- if section.settings.show_sku -%}
+            <div>
+              <dt>SKU</dt>
+              <dd data-config-sku>{{ current_variant.sku | default: '—' }}</dd>
+            </div>
+          {%- endif -%}
+          <div>
+            <dt>Availability</dt>
+            <dd data-config-availability>
+              {%- if current_variant.available -%}In stock{%- else -%}Unavailable{%- endif -%}
+            </dd>
+          </div>
+          <div>
+            <dt>Selected</dt>
+            <dd data-config-selected>{{ current_variant.title | escape }}</dd>
+          </div>
+        </dl>
+
+        <ul class="configurator__facts">
+          <li>Ships in 1–2 business days (demo copy)</li>
+          <li>Free returns within 30 days (demo copy)</li>
+        </ul>
+      </div>
+    </div>
+
+    <script type="application/json" data-config-variants>
+      {{ product.variants | json }}
+    </script>
+
+    <script type="application/json" data-config-media>
+      {
+        {%- assign first_media_entry = true -%}
+        {%- for media in product.media -%}
+          {%- if media.media_type == 'image' -%}
+            {%- unless first_media_entry -%},{%- endunless -%}
+            {%- assign media_alt = media.alt | default: product.title -%}
+            "{{ media.id }}": {
+              "src": {{ media | image_url: width: 1400 | json }},
+              "alt": {{ media_alt | json }}
+            }
+            {%- assign first_media_entry = false -%}
+          {%- endif -%}
+        {%- endfor -%}
+      }
+    </script>
+
+    <script type="application/json" data-config-variant-media>
+      {
+        {%- for variant in product.variants -%}
+          "{{ variant.id }}": {{ variant.featured_media.id | default: product.featured_media.id | json }}{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      }
+    </script>
+  </product-configurator>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Product configurator",
+  "tag": "section",
+  "class": "section-product-configurator",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Build your own"
+    },
+    {
+      "type": "richtext",
+      "id": "intro",
+      "label": "Introduction",
+      "default": "<p>Choose your options and see the price update instantly.</p>"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quantity",
+      "label": "Show quantity selector",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sku",
+      "label": "Show SKU",
+      "default": true
+    }
+  ]
+}
+{% endschema %}
