@@ -10,15 +10,16 @@ class ProductConfigurator extends HTMLElement {
 
     this.form = this.querySelector('[data-config-form]');
     this.variantInput = this.querySelector('[data-config-variant-id]');
-    this.priceCurrent = this.querySelector('[data-config-price-current]');
-    this.priceCompare = this.querySelector('[data-config-price-compare]');
-    this.saveBadge = this.querySelector('[data-config-save]');
+    this.priceCurrent = Array.from(this.querySelectorAll('[data-config-price-current]'));
+    this.priceCompare = Array.from(this.querySelectorAll('[data-config-price-compare]'));
+    this.saveBadge = Array.from(this.querySelectorAll('[data-config-save]'));
     this.sku = this.querySelector('[data-config-sku]');
     this.availability = this.querySelector('[data-config-availability]');
-    this.selectedSummary = this.querySelector('[data-config-selected]');
-    this.addButton = this.querySelector('[data-config-add]');
-    this.addText = this.querySelector('[data-config-add-text]');
+    this.selectedSummary = Array.from(this.querySelectorAll('[data-config-selected]'));
+    this.addButton = Array.from(this.querySelectorAll('[data-config-add]'));
+    this.addText = Array.from(this.querySelectorAll('[data-config-add-text]'));
     this.status = this.querySelector('[data-config-status]');
+    this.stickyBar = this.querySelector('[data-config-sticky]');
     this.image = this.querySelector('.configurator__image');
     this.options = Array.from(this.querySelectorAll('[data-config-option]'));
     this.optionLabels = Array.from(this.querySelectorAll('[data-config-option-value]'));
@@ -52,6 +53,7 @@ class ProductConfigurator extends HTMLElement {
     this.bindReset();
     this.applyVariantFromUrl();
     this.sync({ updateUrl: false });
+    this.observeSticky();
 
     this.initialized = true;
   }
@@ -114,12 +116,28 @@ class ProductConfigurator extends HTMLElement {
     });
   }
 
+  observeSticky() {
+    if (!this.stickyBar || !('IntersectionObserver' in window)) return;
+    const primary = this.querySelector('[data-config-add]');
+    if (!primary) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        this.stickyBar.classList.toggle('is-visible', !entry.isIntersecting);
+      },
+      { threshold: 0 }
+    );
+
+    observer.observe(primary);
+    this.stickyObserver = observer;
+  }
+
   bindForm() {
     if (!this.form) return;
 
     this.form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (!this.addButton || this.addButton.disabled) return;
+      if (!this.addButton.length || this.addButton.every((button) => button.disabled)) return;
 
       this.setBusy(true);
       this.setStatus('Adding to cart…');
@@ -170,6 +188,7 @@ class ProductConfigurator extends HTMLElement {
     const variant = this.getVariant();
 
     this.updateOptionLabels();
+    this.updateOptionAvailability();
 
     if (!variant) {
       this.setUnavailable();
@@ -191,42 +210,76 @@ class ProductConfigurator extends HTMLElement {
     });
   }
 
+  updateOptionAvailability() {
+    if (this.options.length === 0) return;
+
+    this.options.forEach((input) => {
+      const position = Number(input.dataset.optionPosition) - 1;
+
+      const exists = this.variants.some(
+        (variant) => variant.options[position] === input.value
+      );
+
+      input.disabled = !exists;
+      input.closest('label')?.classList.toggle('is-unavailable', !exists);
+    });
+  }
+
   setAvailableState(variant) {
     if (this.variantInput) this.variantInput.value = variant.id;
-    if (this.priceCurrent) this.priceCurrent.textContent = this.formatMoney(variant.price);
+    this.priceCurrent.forEach((node) => {
+      node.textContent = this.formatMoney(variant.price);
+    });
 
     const compareAt = variant.compare_at_price;
     const hasCompare = compareAt && compareAt > variant.price;
 
-    if (this.priceCompare) {
-      this.priceCompare.hidden = !hasCompare;
-      this.priceCompare.textContent = hasCompare ? this.formatMoney(compareAt) : '';
-    }
+    this.priceCompare.forEach((node) => {
+      node.hidden = !hasCompare;
+      node.textContent = hasCompare ? this.formatMoney(compareAt) : '';
+    });
 
-    if (this.saveBadge) {
-      this.saveBadge.hidden = !hasCompare;
-      this.saveBadge.textContent = hasCompare
-        ? `Save ${this.formatMoney(compareAt - variant.price)}`
-        : '';
-    }
+    this.saveBadge.forEach((node) => {
+      node.hidden = !hasCompare;
+      node.textContent = hasCompare ? `Save ${this.formatMoney(compareAt - variant.price)}` : '';
+    });
 
     if (this.sku) this.sku.textContent = variant.sku || '—';
     if (this.availability) this.availability.textContent = variant.available ? 'In stock' : 'Unavailable';
-    if (this.selectedSummary) this.selectedSummary.textContent = variant.title;
+    this.selectedSummary.forEach((node) => {
+      node.textContent = variant.title;
+    });
 
-    if (this.addButton) this.addButton.disabled = !variant.available;
-    if (this.addText) this.addText.textContent = variant.available ? 'Add to cart' : 'Sold out';
-
+    this.setButtonsAvailable(variant);
     this.setStatus('');
   }
 
+  setButtonsAvailable(variant) {
+    this.addButton.forEach((button) => {
+      button.disabled = !variant.available;
+    });
+    this.addText.forEach((node) => {
+      node.textContent = variant.available ? 'Add to cart' : 'Sold out';
+    });
+  }
+
   setUnavailable() {
-    if (this.addButton) this.addButton.disabled = true;
-    if (this.addText) this.addText.textContent = 'Unavailable';
+    this.addButton.forEach((button) => {
+      button.disabled = true;
+    });
+    this.addText.forEach((node) => {
+      node.textContent = 'Unavailable';
+    });
     if (this.availability) this.availability.textContent = 'Unavailable';
-    if (this.selectedSummary) this.selectedSummary.textContent = 'No matching variant';
-    if (this.priceCompare) this.priceCompare.hidden = true;
-    if (this.saveBadge) this.saveBadge.hidden = true;
+    this.selectedSummary.forEach((node) => {
+      node.textContent = 'No matching variant';
+    });
+    this.priceCompare.forEach((node) => {
+      node.hidden = true;
+    });
+    this.saveBadge.forEach((node) => {
+      node.hidden = true;
+    });
     this.setStatus('This combination is unavailable. Please choose another option.');
   }
 
@@ -252,16 +305,26 @@ class ProductConfigurator extends HTMLElement {
   }
 
   setBusy(isBusy) {
-    if (!this.addButton) return;
-    this.addButton.setAttribute('aria-busy', String(isBusy));
+    if (!this.addButton.length) return;
+    this.addButton.forEach((button) => {
+      button.setAttribute('aria-busy', String(isBusy));
+    });
 
     if (isBusy) {
-      this.addButton.disabled = true;
-      if (this.addText) this.addText.textContent = 'Adding…';
+      this.addButton.forEach((button) => {
+        button.disabled = true;
+      });
+      this.addText.forEach((node) => {
+        node.textContent = 'Adding…';
+      });
     } else {
       const variant = this.getVariant();
-      this.addButton.disabled = !variant?.available;
-      if (this.addText) this.addText.textContent = variant?.available ? 'Add to cart' : 'Sold out';
+      this.addButton.forEach((button) => {
+        button.disabled = !variant?.available;
+      });
+      this.addText.forEach((node) => {
+        node.textContent = variant?.available ? 'Add to cart' : 'Sold out';
+      });
     }
   }
 

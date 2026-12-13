@@ -1,16 +1,60 @@
 {%- liquid
   assign current_variant = product.selected_or_first_available_variant
   assign initial_media = current_variant.featured_image | default: product.featured_image
+  assign has_compare = false
+  if current_variant.compare_at_price > current_variant.price
+    assign has_compare = true
+  endif
 -%}
 
 {%- if product != blank -%}
   {{ 'product-configurator.css' | asset_url | stylesheet_tag }}
   <script src="{{ 'product-configurator.js' | asset_url }}" defer></script>
 
-  <product-configurator class="configurator section-{{ section.id }}">
-    <div class="configurator__inner">
-      <div class="configurator__media">
-        <div class="configurator__image-wrap">
+  <product-configurator class="carry section-{{ section.id }}">
+    <div class="carry__ticker">
+      <span>CARRY LAB 2026 IN LIMITED STOCK</span>
+      <span class="carry__ticker-dot" aria-hidden="true">·</span>
+      <span>FREE MONOGRAM + SHIPPING WHILE SUPPLIES LAST</span>
+    </div>
+
+    <div class="carry__hero">
+      <div class="carry__pitch">
+        <p class="carry__kicker">
+          <span class="carry__dash" aria-hidden="true"></span>
+          {{ section.settings.eyebrow | default: 'Carry Lab / 2026' | escape }}
+        </p>
+
+        <h1 class="carry__headline">
+          {{ section.settings.headline | default: "The last work bag you'll ever configure." | escape }}
+        </h1>
+
+        <div class="carry__lede">
+          {%- if section.settings.intro != blank -%}
+            {{ section.settings.intro }}
+          {%- else -%}
+            <p>A made-to-order messenger built around the way you move. Pick the shell, the color and the size — the price updates as you build it.</p>
+          {%- endif -%}
+        </div>
+
+        <ul class="carry__bullets">
+          <li><strong>Choose material, color and size</strong> and see the price resolve instantly.</li>
+          <li><strong>Padded 16-inch sleeve</strong> with a weatherproof flap and quiet hardware.</li>
+          <li><strong>Made to order in small batches.</strong> Free returns within 30 days.</li>
+        </ul>
+
+        <div class="carry__proof">
+          <span class="carry__stars" aria-hidden="true">★★★★★</span>
+          <span>5 / 5 builder approved</span>
+          <span class="carry__proof-div" aria-hidden="true">|</span>
+          <span>Designed for daily commutes</span>
+        </div>
+      </div>
+
+      <div class="carry__card">
+        <p class="carry__offer">Limited time offer: free monogram included.</p>
+
+        <div class="carry__media">
           {%- if initial_media != blank -%}
             {%- assign initial_alt = initial_media.alt | default: product.title -%}
             {{
@@ -21,148 +65,254 @@
                 loading: 'eager',
                 fetchpriority: 'high',
                 widths: '480, 720, 960, 1200, 1400',
-                sizes: '(min-width: 990px) 48vw, 100vw',
+                sizes: '(min-width: 990px) 38vw, 100vw',
                 alt: initial_alt
             }}
           {%- else -%}
-            <div class="configurator__placeholder" aria-hidden="true"></div>
+            <div class="carry__placeholder" aria-hidden="true"></div>
           {%- endif -%}
         </div>
 
-        {%- if product.description != blank -%}
-          <div class="configurator__description">{{ product.description }}</div>
-        {%- endif -%}
-      </div>
+        <div class="carry__card-body">
+          <p class="carry__product-line">{{ product.title | escape }} | Modular messenger</p>
 
-      <div class="configurator__panel">
-        {%- if section.settings.eyebrow != blank -%}
-          <p class="configurator__eyebrow">{{ section.settings.eyebrow | escape }}</p>
-        {%- endif -%}
-
-        <h1 class="configurator__title">{{ product.title | escape }}</h1>
-
-        {%- if section.settings.intro != blank -%}
-          <div class="configurator__intro">{{ section.settings.intro }}</div>
-        {%- endif -%}
-
-        <div class="configurator__price">
-          <span class="configurator__price-current" data-config-price-current>
-            {{- current_variant.price | money -}}
-          </span>
-          <s
-            class="configurator__price-compare"
-            data-config-price-compare
-            {% unless current_variant.compare_at_price > current_variant.price %}hidden{% endunless %}
-          >
-            {{- current_variant.compare_at_price | money -}}
-          </s>
-          <span class="configurator__save" data-config-save hidden></span>
-        </div>
-
-        <div class="configurator__options">
-          {%- for option in product.options_with_values -%}
-            <fieldset class="configurator__option">
-              <legend class="configurator__legend">
-                {{ option.name | escape }}
-                <span class="configurator__legend-value" data-config-option-value="{{ option.position }}">
-                  {{- option.selected_value | escape -}}
-                </span>
-              </legend>
-
-              <div class="configurator__values">
-                {%- for value in option.values -%}
-                  <label class="configurator__value">
-                    <input
-                      type="radio"
-                      name="config-option-{{ section.id }}-{{ option.position }}"
-                      value="{{ value | escape }}"
-                      data-config-option
-                      data-option-position="{{ option.position }}"
-                      {% if option.selected_value == value %}checked{% endif %}
-                    >
-                    <span>{{ value | escape }}</span>
-                  </label>
-                {%- endfor -%}
-              </div>
-            </fieldset>
-          {%- endfor -%}
-        </div>
-
-        {%- if section.settings.show_quantity -%}
-          <div class="configurator__qty">
-            <label class="configurator__qty-label" for="config-qty-{{ section.id }}">
-              Quantity
-            </label>
-            <div class="configurator__qty-control">
-              <button type="button" data-config-qty-minus aria-label="Decrease quantity">−</button>
-              <input
-                id="config-qty-{{ section.id }}"
-                type="number"
-                name="quantity"
-                value="1"
-                min="1"
-                max="99"
-                inputmode="numeric"
-                autocomplete="off"
-                data-config-qty
-              >
-              <button type="button" data-config-qty-plus aria-label="Increase quantity">+</button>
-            </div>
-          </div>
-        {%- endif -%}
-
-        <form action="{{ routes.cart_add_url }}" method="post" data-config-form>
-          <input type="hidden" name="id" value="{{ current_variant.id }}" data-config-variant-id>
-          <input
-            type="hidden"
-            name="quantity"
-            value="1"
-            data-config-hidden-quantity
-            {% unless section.settings.show_quantity %}data-config-quantity-source{% endunless %}
-          >
-
-          <button
-            type="submit"
-            class="configurator__add"
-            data-config-add
-            {% unless current_variant.available %}disabled{% endunless %}
-          >
-            <span data-config-add-text>
-              {%- if current_variant.available -%}Add to cart{%- else -%}Sold out{%- endif -%}
+          <div class="carry__price-row">
+            <span class="carry__price" data-config-price-current>{{ current_variant.price | money }}</span>
+            <s
+              class="carry__compare"
+              data-config-price-compare
+              {% unless has_compare %}hidden{% endunless %}
+            >
+              {{- current_variant.compare_at_price | money -}}
+            </s>
+            <span class="carry__save" data-config-save {% unless has_compare %}hidden{% endunless %}>
+              {%- if has_compare -%}Save {{ current_variant.compare_at_price | minus: current_variant.price | money -}}{%- endif -%}
             </span>
-          </button>
-        </form>
+          </div>
 
-        <p class="configurator__status" data-config-status role="status" aria-live="polite"></p>
+          <p class="carry__terms">Made to order · ships in 3–5 days</p>
+          <p class="carry__stock">Limited inventory</p>
 
-        <button type="button" class="configurator__reset" data-config-reset>
-          Reset selection
-        </button>
+          <div class="carry__options">
+            {%- for option in product.options_with_values -%}
+              {%- assign option_key = option.name | downcase -%}
+              {%- if option_key contains 'color' or option_key contains 'colour' -%}
+                <fieldset class="carry__option carry__option--colors">
+                  <legend class="carry__legend">
+                    <span>{{ option.name | escape }}</span>
+                    <span class="carry__legend-value" data-config-option-value="{{ option.position }}">
+                      {{- option.selected_value | escape -}}
+                    </span>
+                  </legend>
 
-        <dl class="configurator__summary">
-          {%- if section.settings.show_sku -%}
-            <div>
-              <dt>SKU</dt>
-              <dd data-config-sku>{{ current_variant.sku | default: '—' }}</dd>
+                  <div class="carry__swatches">
+                    {%- for value in option.values -%}
+                      {%- assign value_key = value | downcase -%}
+                      {%- case value_key -%}
+                        {%- when 'sand' -%}
+                          {%- assign swatch_hex = '#d8c3a0' -%}
+                        {%- when 'navy' -%}
+                          {%- assign swatch_hex = '#1f2c46' -%}
+                        {%- when 'black' -%}
+                          {%- assign swatch_hex = '#151515' -%}
+                        {%- when 'olive' -%}
+                          {%- assign swatch_hex = '#5c6047' -%}
+                        {%- when 'forest' -%}
+                          {%- assign swatch_hex = '#2f4a34' -%}
+                        {%- when 'clay' -%}
+                          {%- assign swatch_hex = '#b06a4c' -%}
+                        {%- when 'stone' -%}
+                          {%- assign swatch_hex = '#a9a49b' -%}
+                        {%- else -%}
+                          {%- assign swatch_hex = '#7b7672' -%}
+                      {%- endcase -%}
+                      <label class="carry__swatch">
+                        <input
+                          type="radio"
+                          name="config-option-{{ section.id }}-{{ option.position }}"
+                          value="{{ value | escape }}"
+                          data-config-option
+                          data-option-position="{{ option.position }}"
+                          {% if option.selected_value == value %}checked{% endif %}
+                        >
+                        <span class="carry__swatch-dot" style="--swatch-color: {{ swatch_hex }};"></span>
+                        <span class="visually-hidden">{{ value | escape }}</span>
+                      </label>
+                    {%- endfor -%}
+                  </div>
+                </fieldset>
+              {%- else -%}
+                <fieldset class="carry__option">
+                  <legend class="carry__legend">
+                    <span>{{ option.name | escape }}</span>
+                    <span class="carry__legend-value" data-config-option-value="{{ option.position }}">
+                      {{- option.selected_value | escape -}}
+                    </span>
+                  </legend>
+
+                  <div class="carry__values">
+                    {%- for value in option.values -%}
+                      <label class="carry__value">
+                        <input
+                          type="radio"
+                          name="config-option-{{ section.id }}-{{ option.position }}"
+                          value="{{ value | escape }}"
+                          data-config-option
+                          data-option-position="{{ option.position }}"
+                          {% if option.selected_value == value %}checked{% endif %}
+                        >
+                        <span>{{ value | escape }}</span>
+                      </label>
+                    {%- endfor -%}
+                  </div>
+                </fieldset>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+
+          {%- if section.settings.show_quantity -%}
+            <div class="carry__qty-row">
+              <span class="carry__qty-label">Quantity</span>
+              <div class="carry__qty-control">
+                <button type="button" data-config-qty-minus aria-label="Decrease quantity">−</button>
+                <input
+                  id="config-qty-{{ section.id }}"
+                  type="number"
+                  name="quantity"
+                  value="1"
+                  min="1"
+                  max="99"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  data-config-qty
+                  aria-label="Quantity"
+                >
+                <button type="button" data-config-qty-plus aria-label="Increase quantity">+</button>
+              </div>
             </div>
           {%- endif -%}
-          <div>
-            <dt>Availability</dt>
-            <dd data-config-availability>
-              {%- if current_variant.available -%}In stock{%- else -%}Unavailable{%- endif -%}
-            </dd>
-          </div>
-          <div>
-            <dt>Selected</dt>
-            <dd data-config-selected>{{ current_variant.title | escape }}</dd>
-          </div>
-        </dl>
 
-        <ul class="configurator__facts">
-          <li>Ships in 1–2 business days (demo copy)</li>
-          <li>Free returns within 30 days (demo copy)</li>
-        </ul>
+          <form
+            id="carry-form-{{ section.id }}"
+            action="{{ routes.cart_add_url }}"
+            method="post"
+            data-config-form
+          >
+            <input type="hidden" name="id" value="{{ current_variant.id }}" data-config-variant-id>
+            <input
+              type="hidden"
+              name="quantity"
+              value="1"
+              data-config-hidden-quantity
+              {% unless section.settings.show_quantity %}data-config-quantity-source{% endunless %}
+            >
+
+            <button
+              type="submit"
+              class="carry__add"
+              data-config-add
+              {% unless current_variant.available %}disabled{% endunless %}
+            >
+              <span data-config-add-text>
+                {%- if current_variant.available -%}Add to cart{%- else -%}Sold out{%- endif -%}
+              </span>
+            </button>
+          </form>
+
+          <p class="carry__status" data-config-status role="status" aria-live="polite"></p>
+
+          <p class="carry__fine">
+            Taxes &amp; shipping included · 30-day returns
+            <button type="button" class="carry__reset" data-config-reset>Reset selection</button>
+          </p>
+        </div>
       </div>
+    </div>
+
+    <section class="carry__features" aria-labelledby="carry-features-{{ section.id }}">
+      <p class="carry__kicker"><span class="carry__dash" aria-hidden="true"></span>The features</p>
+      <h2 class="carry__section-title" id="carry-features-{{ section.id }}">
+        Built to do what others can't
+      </h2>
+
+      <ol class="carry__feature-grid">
+        <li>
+          <span class="carry__feature-num">01</span>
+          <strong>Configured, not compromised</strong>
+          <p>Material, color and size resolve into one real variant. No guesswork at checkout.</p>
+        </li>
+        <li>
+          <span class="carry__feature-num">02</span>
+          <strong>Padded 16-inch sleeve</strong>
+          <p>A suspended laptop pocket keeps the machine off your back and off the ground.</p>
+        </li>
+        <li>
+          <span class="carry__feature-num">03</span>
+          <strong>Weatherproof flap</strong>
+          <p>Waxed canvas or full-grain leather over a seam-sealed lining. Rain is not a problem.</p>
+        </li>
+        <li>
+          <span class="carry__feature-num">04</span>
+          <strong>Made to order</strong>
+          <p>Every bag is cut and finished after you choose. Small batches, real people.</p>
+        </li>
+        <li>
+          <span class="carry__feature-num">05</span>
+          <strong>Repairable hardware</strong>
+          <p>Bolted buckles and replaceable straps. Fix it instead of replacing it.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="carry__specs">
+      <div class="carry__specs-main">
+        <p class="carry__kicker"><span class="carry__dash" aria-hidden="true"></span>Specifications</p>
+        <h2 class="carry__section-title">The numbers</h2>
+
+        <dl class="carry__spec-list">
+          <div><dt>Capacity</dt><dd>22 L main compartment</dd></div>
+          <div><dt>Laptop</dt><dd>Fits up to 16 in</dd></div>
+          <div><dt>Shell</dt><dd>18 oz waxed canvas or full-grain leather</dd></div>
+          <div><dt>Hardware</dt><dd>Anodized aluminum, stainless steel</dd></div>
+          <div><dt>Strap</dt><dd>38 mm webbing, removable pad</dd></div>
+          <div><dt>Weight</dt><dd>1.4 kg / 3.1 lb</dd></div>
+        </dl>
+      </div>
+
+      <div class="carry__box">
+        <h3 class="carry__box-title">In the box</h3>
+        <ul>
+          <li>Custom messenger</li>
+          <li>Padded laptop sleeve</li>
+          <li>Detachable shoulder pad</li>
+          <li>Care card + spare buckle</li>
+          <li>Monogram card (demo)</li>
+        </ul>
+        <p class="carry__box-note">Designed in the studio · Made in small batches</p>
+      </div>
+    </section>
+
+    <div class="carry__sticky" data-config-sticky>
+      <div class="carry__sticky-info">
+        <strong>{{ product.title | escape }}</strong>
+        <span class="carry__sticky-price" data-config-price-current>{{ current_variant.price | money }}</span>
+      </div>
+      <p class="carry__sticky-meta">
+        Limited inventory
+        <span aria-hidden="true">·</span>
+        <span data-config-selected>{{ current_variant.title | escape }}</span>
+      </p>
+      <button
+        type="submit"
+        form="carry-form-{{ section.id }}"
+        class="carry__add carry__add--sticky"
+        data-config-add
+        {% unless current_variant.available %}disabled{% endunless %}
+      >
+        <span data-config-add-text>
+          {%- if current_variant.available -%}Add to cart{%- else -%}Sold out{%- endif -%}
+        </span>
+      </button>
     </div>
 
     <script type="application/json" data-config-variants>
@@ -209,24 +359,24 @@
       "type": "text",
       "id": "eyebrow",
       "label": "Eyebrow",
-      "default": "Build your own"
+      "default": "Carry Lab / 2026"
+    },
+    {
+      "type": "text",
+      "id": "headline",
+      "label": "Headline",
+      "default": "The last work bag you'll ever configure."
     },
     {
       "type": "richtext",
       "id": "intro",
       "label": "Introduction",
-      "default": "<p>Choose your options and see the price update instantly.</p>"
+      "default": "<p>A made-to-order messenger built around the way you move. Pick the shell, the color and the size — the price updates as you build it.</p>"
     },
     {
       "type": "checkbox",
       "id": "show_quantity",
       "label": "Show quantity selector",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "show_sku",
-      "label": "Show SKU",
       "default": true
     }
   ]
