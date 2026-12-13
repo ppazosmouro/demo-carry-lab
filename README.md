@@ -12,15 +12,20 @@ Configurable bags create many variants, and a standard dropdown stack makes the 
 
 ## Solution
 
-A product configurator section with native radio groups, live price and media updates, variant resolution by option position, and a disabled add button when no variant exists. The page uses a technical navy and sand palette.
+A dark, editorial configurator: a bold campaign column beside a purchase card,
+followed by numbered features, specs and an "in the box" panel. The component
+uses native radio groups, live price and media updates, variant resolution by
+option position, and a sticky purchase bar. The palette is charcoal and amber.
 
 ## Features
 
 - Live variant resolution by option position, not variant title.
 - Price, compare-at price and media update on selection.
+- Colour values render as swatches; material and size as text controls.
 - Unavailable combinations disable the add button with a clear message.
 - Native radio inputs with visible labels and keyboard support.
 - Quantity selector and Cart AJAX add-to-cart.
+- Sticky purchase bar that appears when the primary add button leaves view.
 - Alternate product template included.
 
 ## Technologies
