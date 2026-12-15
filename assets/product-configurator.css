@@ -12,7 +12,7 @@ product-configurator {
   --carry-line-soft: #332f30;
   --carry-ink: #ffffff;
   --carry-muted: #b7b0ac;
-  --carry-dim: #8c8581;
+  --carry-dim: #a8a09c;
   --carry-gold: #f0a13a;
   --carry-gold-bright: #ffb64f;
 
@@ -166,7 +166,7 @@ product-configurator {
 }
 
 .carry__proof-div {
-  color: var(--carry-line);
+  color: var(--carry-dim);
 }
 
 .carry__card {
